@@ -1,0 +1,36 @@
+services:
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    container_name: mssql
+    ports:
+      - "1433:1433"
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_PID=Developer
+      - SA_PASSWORD=Str0ngPassw0rd1
+      - MSSQL_AGENT_ENABLED=true
+    volumes:
+      - mssql_data:/var/opt/mssql
+    healthcheck:
+      # Mark healthy once the errorlog shows readiness; avoids requiring sqlcmd in this image
+      test: ["CMD-SHELL", "grep -q 'SQL Server is now ready for client connections' /var/opt/mssql/log/errorlog"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  mssql-init:
+    image: mcr.microsoft.com/mssql-tools:latest
+    platform: linux/amd64
+    container_name: mssql-init
+    depends_on:
+      mssql:
+        condition: service_healthy
+    environment:
+      - SA_PASSWORD=Str0ngPassw0rd1
+    volumes:
+      - ./init:/scripts
+    command: ["/bin/bash", "-lc", "until /opt/mssql-tools/bin/sqlcmd -S mssql -U sa -P \"$$SA_PASSWORD\" -Q 'SELECT 1'; do echo waiting for mssql; sleep 5; done; /opt/mssql-tools/bin/sqlcmd -S mssql -U sa -P \"$$SA_PASSWORD\" -i /scripts/01_enable_cdc.sql"]
+
+volumes:
+  mssql_data: {}

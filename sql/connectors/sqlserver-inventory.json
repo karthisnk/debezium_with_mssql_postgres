@@ -1,0 +1,25 @@
+{
+  "name": "sqlserver-inventory",
+  "config": {
+    "connector.class": "io.debezium.connector.sqlserver.SqlServerConnector",
+    "tasks.max": "1",
+
+    "database.hostname": "mssql",
+    "database.port": "1433",
+    "database.user": "sa",
+    "database.password": "Str0ngPassw0rd1",
+    "database.names": "inventory",
+    "database.encrypt": "true",
+    "database.trustServerCertificate": "true",
+    "schema.history.internal.kafka.bootstrap.servers": "kafka:9092",
+    "schema.history.internal.kafka.topic": "schema-changes.sqlserver1",
+
+    "topic.prefix": "sqlserver1",
+    "table.include.list": "app.customers",
+
+    "snapshot.mode": "initial",
+    "decimal.handling.mode": "string",
+    "time.precision.mode": "adaptive_time_microseconds",
+    "tombstones.on.delete": "false"
+  }
+}
