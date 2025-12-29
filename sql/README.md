@@ -83,7 +83,7 @@ make status        # view connector status
 - Host: localhost
 - Port: 1433
 - User: sa
-- Password: Str0ngPassw0rd1
+- Password: use the value of `SA_PASSWORD` from your `.env`
 - Database: inventory
 - Encryption: enabled; Trust server certificate: true
 
@@ -108,7 +108,7 @@ docker compose down -v
 
 ## Troubleshooting
 - mssql unhealthy: healthcheck waits for "SQL Server is now ready for client connections" in errorlog.
-- Login failures: scripts assume `SA_PASSWORD=Str0ngPassw0rd1`. Change in compose and rerun `down -v && up -d`.
+- Login failures: ensure `SA_PASSWORD` is set in your environment and matches the container configuration, then rerun `down -v && up -d`.
 - Connect can’t resolve `mssql`: the `connect` container must be attached to the `sql_default` network:
   ```bash
   docker network connect sql_default connect || true
@@ -140,18 +140,16 @@ curl -s http://localhost:8083/connectors/sqlserver-inventory/status | jq
 
 ## Quick test
 ```bash
-# Insert
-docker exec -it mssql /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P Passw0rd!Strong -d inventory -Q \
-  "INSERT INTO app.customers(first_name,last_name,email) VALUES ('Drew','Lane','drew@example.com');"
+# Insert (uses helper which reads SA_PASSWORD from your env)
+./bin/sqlcmd.sh -q "INSERT INTO app.customers(first_name,last_name,email) VALUES ('Drew','Lane','drew@example.com');"
 
 # Update
-docker exec -it mssql /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P Passw0rd!Strong -d inventory -Q \
-  "UPDATE app.customers SET last_name='Lane-Smith' WHERE email='drew@example.com';"
+./bin/sqlcmd.sh -q "UPDATE app.customers SET last_name='Lane-Smith' WHERE email='drew@example.com';"
 ```
 
 Open Kafka UI (http://localhost:8080) and look for topics prefixed with `dbserver2`, including `dbserver2.app.customers`.
 
 ## Notes
 - Connect reaches SQL Server via `host.docker.internal:1433` (macOS).
-- The SA password is set to `Passw0rd!Strong` for local POC only.
+- The SA password is configured via `.env` and not committed.
 - CDC is enabled on `inventory` database and `app.customers` table.

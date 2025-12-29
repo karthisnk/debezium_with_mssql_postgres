@@ -7,7 +7,7 @@
     "database.hostname": "mssql",
     "database.port": "1433",
     "database.user": "sa",
-    "database.password": "Str0ngPassw0rd1",
+    "database.password": "CHANGE_ME",
     "database.names": "inventory",
     "database.encrypt": "true",
     "database.trustServerCertificate": "true",

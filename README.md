@@ -47,6 +47,12 @@ Notes
 - SQL Server POC: see [sql/README.md](sql/README.md)
 
 ## Minimal Workflow
+Before starting, create your env file from the example and set strong passwords:
+```bash
+cp .env.example .env
+# edit .env and choose strong, unique values
+```
+
 - Start/confirm the root stack (Kafka, Connect, UI) from repo root:
 ```bash
 # from repo root
@@ -78,3 +84,16 @@ Troubleshooting
 docker network connect postgres_default connect || true
 docker network connect sql_default connect || true
 ```
+
+## Security and Credentials
+- Passwords are not committed. Compose files read sensitive values from `.env`.
+- Connector configs in `postgres/connectors/` and `sql/connectors/` use `CHANGE_ME` placeholders.
+  - Either edit those JSON files locally before running `make register`, or pass a custom path to the register script.
+  - Example:
+  ```bash
+  cd sql
+  ./bin/register-connector.sh ./connectors/sqlserver-inventory.json
+  ```
+- The Postgres init scripts create a `debezium` role with password `CHANGE_ME` by default. For real use, change it in the SQL and in the connector config so they match.
+
+Never commit real credentials. Keep your `.env` file private (ignored by git).

@@ -7,7 +7,7 @@
     "database.hostname": "postgres",
     "database.port": "5432",
     "database.user": "debezium",
-    "database.password": "dbz",
+    "database.password": "CHANGE_ME",
     "database.dbname": "inventory",
 
     "topic.prefix": "dbserver1",

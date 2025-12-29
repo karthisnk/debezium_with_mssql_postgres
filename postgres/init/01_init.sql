@@ -7,7 +7,7 @@ BEGIN
    IF NOT EXISTS (
       SELECT FROM pg_catalog.pg_roles WHERE rolname = 'debezium'
    ) THEN
-      CREATE ROLE debezium LOGIN PASSWORD 'dbz';
+      CREATE ROLE debezium LOGIN PASSWORD 'CHANGE_ME';
    END IF;
 END$$;
 

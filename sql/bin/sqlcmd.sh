@@ -9,7 +9,7 @@ set -euo pipefail
 NET=${NET:-sql_default}
 HOST=${HOST:-mssql}
 DB_USER=${DB_USER:-sa}
-PASS=${SA_PASSWORD:-Str0ngPassw0rd1}
+PASS=${SA_PASSWORD:?Set SA_PASSWORD env var (e.g., via .env)}
 export SA_PASSWORD="$PASS"
 
 if [[ ${1:-} == "-q" ]]; then

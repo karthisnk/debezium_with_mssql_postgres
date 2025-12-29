@@ -8,7 +8,7 @@ services:
     environment:
       - ACCEPT_EULA=Y
       - MSSQL_PID=Developer
-      - SA_PASSWORD=Str0ngPassw0rd1
+      - SA_PASSWORD=${SA_PASSWORD}
       - MSSQL_AGENT_ENABLED=true
     volumes:
       - mssql_data:/var/opt/mssql
@@ -27,7 +27,7 @@ services:
       mssql:
         condition: service_healthy
     environment:
-      - SA_PASSWORD=Str0ngPassw0rd1
+      - SA_PASSWORD=${SA_PASSWORD}
     volumes:
       - ./init:/scripts
     command: ["/bin/bash", "-lc", "until /opt/mssql-tools/bin/sqlcmd -S mssql -U sa -P \"$$SA_PASSWORD\" -Q 'SELECT 1'; do echo waiting for mssql; sleep 5; done; /opt/mssql-tools/bin/sqlcmd -S mssql -U sa -P \"$$SA_PASSWORD\" -i /scripts/01_enable_cdc.sql"]
